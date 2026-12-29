@@ -1,5 +1,6 @@
 package io.joyoungc.infrastructure.client.user;
 
+import io.joyoungc.infrastructure.client.ClientRequestFactories;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -7,7 +8,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.support.RestClientAdapter;
 import org.springframework.web.service.invoker.HttpServiceProxyFactory;
@@ -29,13 +29,11 @@ public class UserApiConfiguration {
      */
     @Bean
     public UserApiClient userApiClient() {
-        HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(Duration.ofSeconds(properties.getConnectionTimeout()));
-        requestFactory.setConnectionRequestTimeout(Duration.ofSeconds(properties.getConnectionTimeout()));
-
         RestClient restClient = RestClient.builder()
                 .baseUrl(properties.getEndpoint())
-                .requestFactory(new HttpComponentsClientHttpRequestFactory())
+                .requestFactory(ClientRequestFactories.withTimeouts(
+                        Duration.ofSeconds(properties.getConnectionTimeout()),
+                        Duration.ofSeconds(properties.getReadTimeout())))
                 .defaultHeaders(headers -> {
                     headers.add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
                 })

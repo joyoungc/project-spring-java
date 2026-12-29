@@ -24,11 +24,12 @@ public class Order {
 
     // orderItems 1:1
 
-    public Order(Member member, Product product, Long discountPrice, LocalDateTime orderDate) {
+    public Order(Member member, Product product, Long discountPrice, LocalDateTime orderDate, OrderStatus status) {
         this.member = member;
         this.product = product;
         this.discountPrice = discountPrice;
         this.orderDate = orderDate;
+        this.status = status != null ? status : OrderStatus.ORDER;
     }
 
     // delivery 1:1

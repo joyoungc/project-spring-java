@@ -7,6 +7,7 @@ import io.joyoungc.application.output.MemberRepositoryPort;
 import io.joyoungc.domain.model.member.Member;
 import io.joyoungc.domain.model.order.DiscountPolicy;
 import io.joyoungc.domain.model.order.Order;
+import io.joyoungc.domain.model.order.OrderStatus;
 import io.joyoungc.application.output.OrderRepositoryPort;
 import io.joyoungc.domain.model.product.Product;
 import io.joyoungc.application.output.ProductRepositoryPort;
@@ -32,12 +33,12 @@ public class OrderService {
     private final OrderRepositoryPort orderRepository;
 
     @Transactional
-    public OrderResponse createOrder(Long memberId, Long productId, LocalDateTime orderDateTime) {
+    public OrderResponse createOrder(Long memberId, Long productId, OrderStatus status, LocalDateTime orderDateTime) {
         Member member = memberRepository.findById(memberId);
         Product product = productRepository.findById(productId);
         long discountPrice = discountPolicy.getDiscountPrice(member, product);
 
-        Order order = new Order(member, product, discountPrice, orderDateTime);
+        Order order = new Order(member, product, discountPrice, orderDateTime, status);
 
         Order newOrder = orderRepository.save(order);
         log.info("## Order created : {}", newOrder);
@@ -48,6 +49,7 @@ public class OrderService {
     public void updateOrder(Long orderId, UpdateOrderRequest requestUpdate) {
         Order order = orderRepository.findById(orderId);
         order.updateOrder(requestUpdate.getStatus());
+        orderRepository.update(order);
     }
 
     /**

@@ -24,7 +24,8 @@ public class OrderController {
 
     @PostMapping("")
     public OrderResponse createOrder(@Valid @RequestBody CreateOrderRequest requestCreate) {
-        return orderService.createOrder(requestCreate.getMemberId(), requestCreate.getProductId(), LocalDateTime.now());
+        return orderService.createOrder(requestCreate.getMemberId(), requestCreate.getProductId(),
+                requestCreate.getStatus(), LocalDateTime.now());
     }
 
     @GetMapping("")
@@ -33,7 +34,8 @@ public class OrderController {
     }
 
     @PatchMapping("/{orderId}")
-    public void updateOrder(@PathVariable("orderId") long orderId, UpdateOrderRequest requestUpdate) {
+    public void updateOrder(@PathVariable("orderId") long orderId,
+                            @Valid @RequestBody UpdateOrderRequest requestUpdate) {
         orderService.updateOrder(orderId, requestUpdate);
     }
 

@@ -27,7 +27,7 @@ public class OrderEntity extends AuditEntity {
     @JoinColumn(name = "member_id")
     private MemberEntity member;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "product_id")
     private ProductEntity product;
 

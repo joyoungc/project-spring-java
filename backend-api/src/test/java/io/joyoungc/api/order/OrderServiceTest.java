@@ -6,6 +6,7 @@ import io.joyoungc.domain.model.member.Grade;
 import io.joyoungc.domain.model.member.Member;
 import io.joyoungc.domain.model.order.DiscountPolicy;
 import io.joyoungc.domain.model.order.Order;
+import io.joyoungc.domain.model.order.OrderStatus;
 import io.joyoungc.application.output.OrderRepositoryPort;
 import io.joyoungc.domain.model.product.Product;
 import io.joyoungc.application.output.ProductRepositoryPort;
@@ -54,7 +55,7 @@ class OrderServiceTest {
         given(productRepositoryPort.findById(2L)).willReturn(product);
         given(discountPolicy.getDiscountPrice(member, product)).willReturn(discountPrice);
 
-        Order responseOrder = new Order(member, product, discountPrice, orderDate);
+        Order responseOrder = new Order(member, product, discountPrice, orderDate, OrderStatus.ORDER);
         responseOrder.setId(orderId);
 
         given(orderRepositoryPort.save(
@@ -65,7 +66,7 @@ class OrderServiceTest {
                 .willReturn(responseOrder);
 
         // when
-        OrderResponse orderResponse = orderService.createOrder(1L, 2L, orderDate);
+        OrderResponse orderResponse = orderService.createOrder(1L, 2L, OrderStatus.ORDER, orderDate);
 
         // then
         assertThat(orderResponse)
