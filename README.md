@@ -7,6 +7,7 @@ Member, Order, Product 예제로 DDD와 헥사고날 아키텍처(Ports and Adap
 
 - 이 문서: 프로젝트 구조, 개발 환경, 빌드·실행·테스트 안내
 - [AGENTS.md](AGENTS.md): 에이전트의 코드 변경 및 검증 규칙
+- [글로벌 쇼핑몰 구현 계획](docs/shopping-mall-plan.md): 목표, 설계 원칙, 단계별 작업
 - 버전과 의존성의 실제 기준: [build.gradle](build.gradle), 각 모듈의 `build.gradle`,
   [Gradle Wrapper 설정](gradle/wrapper/gradle-wrapper.properties)
 
@@ -158,3 +159,8 @@ API 테스트는 infrastructure의 공유 `testFixtures`를 사용합니다.
 MongoDB 테스트의 실행 조건은 `spring.profiles.active=mongo`지만 설정 파일 프로파일은 `infra-mongo`여서,
 해당 테스트를 활성화하려면 조건과 프로파일 설정을 먼저 맞춰야 합니다.
 테스트 결과는 각 모듈의 `build/reports/tests/test/index.html`에서 확인할 수 있습니다.
+
+### CI
+
+[GitHub Actions](.github/workflows/ci.yml)가 PR과 `main` 푸시마다 JDK 21에서 `./gradlew build`를 실행합니다.
+실패하면 실행 결과의 `backend-test-reports`에서 테스트 보고서를 7일 동안 내려받을 수 있습니다.
