@@ -9,7 +9,5 @@ import lombok.Setter;
 @Setter
 public class UpdateOrderRequest {
     @NotNull
-    private Long orderId;
-    @NotNull
     private OrderStatus status;
 }

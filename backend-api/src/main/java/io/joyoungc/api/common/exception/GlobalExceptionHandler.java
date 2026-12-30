@@ -6,10 +6,14 @@ import io.joyoungc.domain.enums.ResponseCode;
 import io.joyoungc.domain.model.common.CommonResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import jakarta.validation.ConstraintViolationException;
 
@@ -58,8 +62,26 @@ public class GlobalExceptionHandler {
                 .body(CommonResponse.of(ResponseCode.FAILED, e.getMessage()));
     }
 
+    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<CommonResponse> handleUnreadableRequestException(Exception e) {
+        log.warn("Unreadable request: {}", e.getMessage());
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(CommonResponse.of(ResponseCode.FAILED, "잘못된 요청입니다."));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<CommonResponse> handleException(Exception e) {
+        // 없는 URL(404), 지원하지 않는 메서드(405) 등 Spring MVC가 상태 코드를 정한 클라이언트 오류
+        if (e instanceof ErrorResponse errorResponse && errorResponse.getStatusCode().is4xxClientError()) {
+            HttpStatusCode status = errorResponse.getStatusCode();
+            log.warn("Client error occurred: {} {}", status, e.getMessage());
+            return ResponseEntity
+                    .status(status)
+                    .headers(errorResponse.getHeaders())
+                    .body(CommonResponse.of(ResponseCode.FAILED, "잘못된 요청입니다."));
+        }
+
         log.error("Unexpected exception occurred: {}", e.getMessage(), e);
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)

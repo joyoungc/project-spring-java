@@ -31,7 +31,7 @@ CREATE TABLE orders
      order_date     DATETIME,
      status         VARCHAR(255) comment '[ORDER,CANCEL]',
      member_id      BIGINT,
-     product_id     BIGINT UNIQUE,
+     product_id     BIGINT,
      created_by     VARCHAR(255),
      created_at     DATETIME,
      modified_by    VARCHAR(255),
