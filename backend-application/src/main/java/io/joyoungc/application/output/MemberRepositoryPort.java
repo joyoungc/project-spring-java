@@ -14,5 +14,8 @@ public interface MemberRepositoryPort {
 
     Long save(Member member);
 
+    /**
+     * 회원 목록을 조회한다. 각 회원의 주문은 포함하지 않는다.
+     */
     List<Member> findMembers(Grade grade);
 }

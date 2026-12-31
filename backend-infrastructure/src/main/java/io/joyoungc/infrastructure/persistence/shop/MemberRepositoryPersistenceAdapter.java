@@ -25,14 +25,13 @@ public class MemberRepositoryPersistenceAdapter implements MemberRepositoryPort 
     public Member findById(Long memberId) {
         MemberEntity memberEntity = memberJpaRepository.findById(memberId)
                 .orElseThrow(() -> new ApplicationException(CommonError.COMMON_NOT_FOUND));
-        return memberMapper.toMember(memberEntity);
+        return memberMapper.toMemberWithOrders(memberEntity);
     }
 
     @Override
     @Transactional
     public Long save(Member member) {
-        MemberEntity memberEntity = new MemberEntity(member.getName(), member.getGrade());
-        return memberJpaRepository.save(memberEntity).getId();
+        return memberJpaRepository.save(memberMapper.toMemberEntity(member)).getId();
     }
 
     @Override

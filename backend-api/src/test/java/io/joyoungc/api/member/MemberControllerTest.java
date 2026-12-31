@@ -109,6 +109,7 @@ class MemberControllerTest {
         assertThat(members).isNotEmpty();
         assertThat(members[0].getName()).isEqualTo("이름");
         assertThat(members[0].getGrade()).isEqualTo(Grade.BASIC);
+        assertThat(members[0].getCreatedBy()).isEqualTo("createId");
         assertThat(members[0].getCreatedAt()).isNotNull();
         assertThat(members[0].getModifiedAt()).isNull();
     }
