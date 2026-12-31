@@ -6,9 +6,9 @@ Infrastructure Layer
 ```shell
 ./gradlew -p backend-infrastructure clean test
 ```
-- TestContainers
+- MySQL (Testcontainers)
 ```shell
-./gradlew -p backend-infrastructure clean test -Dspring.profiles.active=testcontainers
+./gradlew :backend-infrastructure:mysqlTest
 ```
 - mongoDB
 ```shell

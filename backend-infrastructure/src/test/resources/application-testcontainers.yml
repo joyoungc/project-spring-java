@@ -1,7 +1,10 @@
+# mysqlTest 작업이 test 프로파일에 추가하는 설정
 spring:
   datasource:
     driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
-    url: jdbc:tc:mysql:8:///
+    url: jdbc:tc:mysql:8.0.38:///app-db
   jpa:
     database-platform: org.hibernate.dialect.MySQLDialect
-    generate-ddl: true
+  sql:
+    init:
+      mode: always
