@@ -145,7 +145,7 @@ MySQL을 사용하려면 데이터소스 설정도 변경해야 합니다.
 
 | 대상 | 도구와 환경 |
 | --- | --- |
-| API 통합 테스트 | JUnit 5, REST Assured, 랜덤 포트, `test` 프로파일의 H2 |
+| API 통합 테스트 | JUnit 5, `RestTestClient`, 랜덤 포트, `test` 프로파일의 H2 |
 | MVC 테스트 | MockMvc |
 | 외부 HTTP 연동 테스트 | WireMock으로 요청과 응답 검증 |
 | 영속성 테스트 | H2, 필요 시 Testcontainers MySQL 설정 사용 |

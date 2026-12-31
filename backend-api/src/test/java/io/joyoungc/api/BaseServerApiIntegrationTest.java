@@ -4,8 +4,10 @@ import io.joyoungc.infrastructure.constant.Profiles;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.web.context.WebApplicationContext;
 
 
@@ -19,10 +21,17 @@ import org.springframework.web.context.WebApplicationContext;
  * </ul>
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureRestTestClient
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @ActiveProfiles(Profiles.TEST)
 public abstract class BaseServerApiIntegrationTest {
 
     @Autowired
     protected WebApplicationContext context;
+
+    /**
+     * 랜덤 포트로 실행된 서버에 실제 HTTP 요청을 보낸다.
+     */
+    @Autowired
+    protected RestTestClient restTestClient;
 }
