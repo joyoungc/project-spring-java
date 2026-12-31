@@ -2,62 +2,59 @@ package io.joyoungc.api.common.exception;
 
 import io.joyoungc.api.BaseServerApiIntegrationTest;
 import io.joyoungc.domain.enums.ResponseCode;
-import io.restassured.http.ContentType;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
-import static io.joyoungc.api.TestUtils.createUrlWithPort;
-import static io.restassured.RestAssured.given;
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.equalTo;
+import static org.assertj.core.api.Assertions.assertThat;
 
 class GlobalExceptionHandlerTest extends BaseServerApiIntegrationTest {
 
-    @LocalServerPort
-    private int port;
-
     @Test
     void malformed_json_returns_400() {
-        given().contentType(ContentType.JSON).body("{bad")
-                .when().post(createUrlWithPort("/api/members", port))
-                .then().statusCode(400)
-                .body("code", equalTo(ResponseCode.FAILED.getCode()));
+        RestTestClient.ResponseSpec response = restTestClient.post().uri("/api/members")
+                .contentType(MediaType.APPLICATION_JSON).body("{bad")
+                .exchange();
+
+        assertFailed(response, HttpStatus.BAD_REQUEST);
     }
 
     @Test
     void non_numeric_id_returns_400() {
-        given().when().get(createUrlWithPort("/api/members/abc", port))
-                .then().statusCode(400)
-                .body("code", equalTo(ResponseCode.FAILED.getCode()));
+        assertFailed(restTestClient.get().uri("/api/members/abc").exchange(), HttpStatus.BAD_REQUEST);
     }
 
     @Test
     void missing_required_parameter_returns_400() {
-        given().when().get(createUrlWithPort("/api/orders", port))
-                .then().statusCode(400)
-                .body("code", equalTo(ResponseCode.FAILED.getCode()));
+        assertFailed(restTestClient.get().uri("/api/orders").exchange(), HttpStatus.BAD_REQUEST);
     }
 
     @Test
     void unknown_url_returns_404() {
-        given().when().get(createUrlWithPort("/api/unknown", port))
-                .then().statusCode(404)
-                .body("code", equalTo(ResponseCode.FAILED.getCode()));
+        assertFailed(restTestClient.get().uri("/api/unknown").exchange(), HttpStatus.NOT_FOUND);
     }
 
     @Test
     void unsupported_method_returns_405_with_allow_header() {
-        given().when().delete(createUrlWithPort("/api/members/1", port))
-                .then().statusCode(405)
-                .header("Allow", containsString("GET"))
-                .body("code", equalTo(ResponseCode.FAILED.getCode()));
+        RestTestClient.ResponseSpec response = restTestClient.delete().uri("/api/members/1").exchange();
+
+        assertFailed(response, HttpStatus.METHOD_NOT_ALLOWED);
+        response.expectHeader().value(HttpHeaders.ALLOW, allow -> assertThat(allow).contains("GET"));
     }
 
     @Test
     void unsupported_media_type_returns_415() {
-        given().contentType(ContentType.TEXT).body("text")
-                .when().post(createUrlWithPort("/api/members", port))
-                .then().statusCode(415)
-                .body("code", equalTo(ResponseCode.FAILED.getCode()));
+        RestTestClient.ResponseSpec response = restTestClient.post().uri("/api/members")
+                .contentType(MediaType.TEXT_PLAIN).body("text")
+                .exchange();
+
+        assertFailed(response, HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+    }
+
+    private void assertFailed(RestTestClient.ResponseSpec response, HttpStatus status) {
+        response.expectStatus().isEqualTo(status)
+                .expectBody().jsonPath("$.code").isEqualTo(ResponseCode.FAILED.getCode());
     }
 }

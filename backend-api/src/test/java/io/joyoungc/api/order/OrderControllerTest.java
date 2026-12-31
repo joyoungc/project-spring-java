@@ -10,27 +10,22 @@ import io.joyoungc.domain.model.member.Member;
 import io.joyoungc.domain.model.order.OrderStatus;
 import io.joyoungc.domain.model.product.Product;
 import io.joyoungc.application.output.ProductRepositoryPort;
-import io.restassured.http.ContentType;
-import io.restassured.response.Response;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
 import java.util.List;
 import java.util.Map;
 
-import static io.joyoungc.api.TestUtils.createUrlWithPort;
-import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /***
  * Created by Aiden Jeong on 2022.04.03
  */
 class OrderControllerTest extends BaseServerApiIntegrationTest {
-
-    @LocalServerPort
-    private int port;
 
     @Autowired
     MemberRepositoryPort memberRepositoryPort;
@@ -59,36 +54,21 @@ class OrderControllerTest extends BaseServerApiIntegrationTest {
     @Order(1)
     void create_order() {
         init();
-        String url = createUrlWithPort(API_ENDPOINT, port);
         CreateOrderRequest create = new CreateOrderRequest();
         create.setMemberId(memberId);
         create.setProductId(productId);
         create.setStatus(OrderStatus.ORDER);
 
-        given().log().all()
-                .contentType(ContentType.JSON)
-                .body(create)
-                .when().post(url)
-                .then().log().body()
-                .statusCode(200);
+        restTestClient.post().uri(API_ENDPOINT)
+                .contentType(MediaType.APPLICATION_JSON).body(create)
+                .exchange()
+                .expectStatus().isOk();
     }
 
     @Test
     @Order(2)
     void get_member_orders() {
-        String url = createUrlWithPort(API_ENDPOINT, port) + "?memberId=" + memberId;
-
-        // given
-        Response response = given().log().all()
-                // when
-                .when().get(url)
-                // then
-                .then()
-                .log().body()
-                .statusCode(200)
-                .extract().response();
-
-        List<OrderResponse> list = response.jsonPath().getList(".", OrderResponse.class);
+        List<OrderResponse> list = getMemberOrders(memberId);
 
         assertThat(list).isNotEmpty().element(0).satisfies(
                 c -> {
@@ -133,42 +113,49 @@ class OrderControllerTest extends BaseServerApiIntegrationTest {
         init();
         Long orderId = createOrder(Map.of("memberId", memberId, "productId", productId, "status", "ORDER"));
 
-        given().contentType(ContentType.JSON)
-                .body(Map.of("status", "CANCEL"))
-                .when().patch(createUrlWithPort(API_ENDPOINT + "/" + orderId, port))
-                .then().statusCode(200);
+        updateOrder(orderId, Map.of("status", "CANCEL")).expectStatus().isOk();
 
         assertThat(orderRepositoryPort.findById(orderId).getStatus()).isEqualTo(OrderStatus.CANCEL);
 
-        List<OrderResponse> memberOrders = given()
-                .when().get(createUrlWithPort(API_ENDPOINT, port) + "?memberId=" + memberId)
-                .then().statusCode(200)
-                .extract().jsonPath().getList(".", OrderResponse.class);
+        List<OrderResponse> memberOrders = getMemberOrders(memberId);
         assertThat(memberOrders).extracting(OrderResponse::getOrderId).containsExactly(orderId);
     }
 
     @Test
     void update_order_without_status_returns_400() {
-        given().contentType(ContentType.JSON)
-                .body(Map.of())
-                .when().patch(createUrlWithPort(API_ENDPOINT + "/1", port))
-                .then().statusCode(400);
+        updateOrder(1L, Map.of()).expectStatus().isBadRequest();
     }
 
     @Test
     void update_unknown_order_returns_404() {
-        given().contentType(ContentType.JSON)
-                .body(Map.of("status", "CANCEL"))
-                .when().patch(createUrlWithPort(API_ENDPOINT + "/999999", port))
-                .then().statusCode(404);
+        updateOrder(999999L, Map.of("status", "CANCEL")).expectStatus().isNotFound();
     }
 
     private Long createOrder(Map<String, Object> request) {
-        return given().contentType(ContentType.JSON)
-                .body(request)
-                .when().post(createUrlWithPort(API_ENDPOINT, port))
-                .then().statusCode(200)
-                .extract().jsonPath().getLong("orderId");
+        Map<String, Object> response = restTestClient.post().uri(API_ENDPOINT)
+                .contentType(MediaType.APPLICATION_JSON).body(request)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(new ParameterizedTypeReference<Map<String, Object>>() {
+                })
+                .returnResult().getResponseBody();
+        assertThat(response).containsKey("orderId");
+        return ((Number) response.get("orderId")).longValue();
+    }
+
+    private RestTestClient.ResponseSpec updateOrder(Long orderId, Map<String, Object> request) {
+        return restTestClient.patch().uri(API_ENDPOINT + "/{orderId}", orderId)
+                .contentType(MediaType.APPLICATION_JSON).body(request)
+                .exchange();
+    }
+
+    private List<OrderResponse> getMemberOrders(Long memberId) {
+        return restTestClient.get().uri(API_ENDPOINT + "?memberId={memberId}", memberId)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(new ParameterizedTypeReference<List<OrderResponse>>() {
+                })
+                .returnResult().getResponseBody();
     }
 
 }

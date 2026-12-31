@@ -5,8 +5,8 @@ import io.joyoungc.batch.example.item.ExampleItemReader;
 import io.joyoungc.batch.example.item.ExampleItemWriter;
 import io.joyoungc.batch.example.tasklet.JobChecker;
 import lombok.RequiredArgsConstructor;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.Step;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.step.Step;
 import org.springframework.batch.core.job.builder.JobBuilder;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.step.builder.StepBuilder;
@@ -41,7 +41,8 @@ public class FlowJobConfig {
     @Bean
     public Step flowStep2(JobRepository jobRepository, PlatformTransactionManager transactionManager) {
         return new StepBuilder("flowStep2", jobRepository)
-                .<String, String>chunk(5, transactionManager)
+                .<String, String>chunk(5)
+                .transactionManager(transactionManager)
                 .reader(new ExampleItemReader())
                 .writer(new ExampleItemWriter())
                 .build();

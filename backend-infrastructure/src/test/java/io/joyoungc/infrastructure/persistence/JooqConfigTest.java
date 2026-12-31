@@ -6,7 +6,7 @@ import org.jooq.Record1;
 import org.jooq.Result;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jooq.JooqTest;
+import org.springframework.boot.jooq.test.autoconfigure.JooqTest;
 import org.springframework.test.context.ActiveProfiles;
 
 import static io.joyoungc.infrastructure.database.tables.Member.MEMBER;

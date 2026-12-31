@@ -2,7 +2,7 @@
 package io.joyoungc.batch.example.item;
 
 
-import org.springframework.batch.item.ItemReader;
+import org.springframework.batch.infrastructure.item.ItemReader;
 
 public class ExampleStep2ItemReader implements ItemReader<String> {
 
