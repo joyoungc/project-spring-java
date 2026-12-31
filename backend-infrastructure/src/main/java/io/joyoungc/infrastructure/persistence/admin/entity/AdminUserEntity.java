@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name= "user")
+@Table(name = "admin_user")
 @NoArgsConstructor
 @Getter
 @Setter
@@ -22,6 +22,7 @@ public class AdminUserEntity extends AuditEntity {
     private String name;
     private String password;
     private String email;
+    @Enumerated(EnumType.STRING)
     private AdminUser.Status status;
 
 }
