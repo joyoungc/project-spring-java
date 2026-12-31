@@ -55,6 +55,17 @@ class MemberJpaRepositoryTest extends BaseJpaRepositoryTest {
     }
 
     @Test
+    void findMembers_filters_by_grade_only_when_given() {
+        memberRepository.save(new MemberEntity("vip", Grade.VIP));
+        memberRepository.save(new MemberEntity("basic", Grade.BASIC));
+
+        assertThat(memberRepository.findMembers(Grade.VIP))
+                .extracting(MemberEntity::getName).contains("vip").doesNotContain("basic");
+        assertThat(memberRepository.findMembers(null))
+                .extracting(MemberEntity::getName).contains("vip", "basic");
+    }
+
+    @Test
     void test_update() {
         // given
         MemberEntity save = createMember();

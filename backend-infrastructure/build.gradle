@@ -29,14 +29,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-redis")
     implementation("org.springframework.boot:spring-boot-starter-data-mongodb")
 
-    annotationProcessor("jakarta.persistence:jakarta.persistence-api")
-    annotationProcessor("jakarta.annotation:jakarta.annotation-api")
-
     implementation("org.apache.httpcomponents.client5:httpclient5")
-
-    // querydsl
-    implementation("com.querydsl:querydsl-jpa:${dependencyManagement.importedProperties['querydsl.version']}:jakarta")
-    annotationProcessor ("com.querydsl:querydsl-apt:${dependencyManagement.importedProperties['querydsl.version']}:jakarta")
 
     // database
     implementation("com.github.gavlyukovskiy:p6spy-spring-boot-starter:2.1.0")
@@ -138,6 +131,13 @@ jooq {
                             property {
                                 key = "defaultNameCase"
                                 value = "as_is"
+                            }
+                        }
+                        forcedTypes {
+                            forcedType {
+                                userType = 'io.joyoungc.domain.model.admin.AdminUser.Status'
+                                enumConverter = true
+                                includeExpression = '(.*\\.)?admin_user\\.status'
                             }
                         }
                     }
