@@ -4,7 +4,7 @@ package io.joyoungc.batch.example.item;
 import io.joyoungc.batch.simplejob.item.SimpleJobParameter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.batch.item.ItemReader;
+import org.springframework.batch.infrastructure.item.ItemReader;
 
 @Slf4j
 @RequiredArgsConstructor

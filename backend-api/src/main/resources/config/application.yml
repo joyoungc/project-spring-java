@@ -7,6 +7,10 @@ server:
       enabled: false
 
 spring:
+  jackson:
+    mapper:
+      # 응답 항목을 DTO에 선언한 순서대로 출력한다 (Jackson 3 기본값은 알파벳순)
+      sort-properties-alphabetically: false
   profiles:
     group:
       default:

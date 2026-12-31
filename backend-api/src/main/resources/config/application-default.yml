@@ -1,7 +1,7 @@
 # 스프링 프레임워크 설정
 spring:
   autoconfigure:
-    exclude: org.springframework.boot.autoconfigure.data.mongo.MongoRepositoriesAutoConfiguration, org.springframework.boot.autoconfigure.data.mongo.MongoDataAutoConfiguration, org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration
+    exclude: org.springframework.boot.data.mongodb.autoconfigure.DataMongoRepositoriesAutoConfiguration, org.springframework.boot.data.mongodb.autoconfigure.DataMongoAutoConfiguration, org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration
 
 cache:
   default-expire-minute: 10

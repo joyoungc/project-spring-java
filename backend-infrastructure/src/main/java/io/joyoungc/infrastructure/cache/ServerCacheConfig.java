@@ -1,13 +1,9 @@
 package io.joyoungc.infrastructure.cache;
 
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import io.joyoungc.infrastructure.constant.Profiles;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.cache.RedisCacheManagerBuilderCustomizer;
+import org.springframework.boot.cache.autoconfigure.RedisCacheManagerBuilderCustomizer;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -23,8 +19,12 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceClientConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
-import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
+import org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
+
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
+import tools.jackson.databind.jsontype.PolymorphicTypeValidator;
 
 import java.time.Duration;
 import java.util.Map;
@@ -53,7 +53,7 @@ public class ServerCacheConfig {
                 .disableCachingNullValues()
                 .entryTtl(Duration.ofMinutes(serverCacheProperties.getDefaultExpireMinute()))
                 .serializeValuesWith(RedisSerializationContext.SerializationPair
-                        .fromSerializer(new GenericJackson2JsonRedisSerializer(objectMapper())));
+                        .fromSerializer(valueSerializer()));
     }
 
     /**
@@ -63,14 +63,14 @@ public class ServerCacheConfig {
     @ConditionalOnBean(RedisConnectionFactory.class)
     public RedisCacheManagerBuilderCustomizer redisCacheManagerBuilderCustomizer() {
         Map<String, Integer> cacheNameMap = serverCacheProperties.getCacheMap();
-        GenericJackson2JsonRedisSerializer genericJackson2JsonRedisSerializer =
-                new GenericJackson2JsonRedisSerializer(objectMapper());
+        GenericJacksonJsonRedisSerializer valueSerializer =
+                valueSerializer();
         return (builder) -> cacheNameMap.forEach(
                 (string, integer) -> builder.withCacheConfiguration(string,
                         RedisCacheConfiguration
                                 .defaultCacheConfig()
                                 .disableCachingNullValues()
-                                .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(genericJackson2JsonRedisSerializer))
+                                .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(valueSerializer))
                                 .entryTtl(Duration.ofMinutes(integer)))
         );
     }
@@ -98,16 +98,20 @@ public class ServerCacheConfig {
     }
 
     /**
-     *
-     * @return
+     * 타입 정보를 함께 저장하되, 역직렬화는 프로젝트와 Java 기본 타입만 허용한다.
      */
-    private ObjectMapper objectMapper() {
-        ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-        objectMapper.registerModule(new JavaTimeModule());
-        objectMapper.activateDefaultTyping(objectMapper.getPolymorphicTypeValidator(),
-                ObjectMapper.DefaultTyping.EVERYTHING, JsonTypeInfo.As.PROPERTY);
-        return objectMapper;
+    private GenericJacksonJsonRedisSerializer valueSerializer() {
+        PolymorphicTypeValidator typeValidator = BasicPolymorphicTypeValidator.builder()
+                .allowIfSubType("io.joyoungc.")
+                .allowIfSubType("java.lang.")
+                .allowIfSubType("java.math.")
+                .allowIfSubType("java.time.")
+                .allowIfSubType("java.util.")
+                .build();
+        return GenericJacksonJsonRedisSerializer.builder()
+                .enableDefaultTyping(typeValidator)
+                .customize(builder -> builder.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES))
+                .build();
     }
 
 }

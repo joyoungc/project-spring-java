@@ -19,9 +19,9 @@ AGENTS.md에서는 공통 안내를 반복하지 않고 해당 절을 참조합�
 | 항목 | 현재 구성 |
 | --- | --- |
 | Java | JDK 21 |
-| Spring Boot | 3.5.16 |
-| Gradle | Wrapper 8.5 (`./gradlew`) |
-| 기본 개발 DB | H2 인메모리 |
+| Spring Boot | 4.2.1 |
+| Gradle | Wrapper 9.9.4 (`./gradlew`) |
+| 기본 개발 DB | H2 인메모리 (MySQL 호환 모드) |
 | 선택 연동 | MySQL, MongoDB, Redis |
 
 Gradle은 별도로 설치하지 않고 저장소의 Wrapper를 사용합니다.
@@ -95,7 +95,7 @@ API의 `default`, `test` 프로파일 그룹에 포함되어 기본 실행과 AP
 
 | 환경 | 설정 파일 | 참고 |
 | --- | --- | --- |
-| H2 개발 환경 | `backend-infrastructure/src/main/resources/application-infra-develop.yml` | `jdbc:h2:mem:testdb` |
+| H2 개발 환경 | `backend-infrastructure/src/main/resources/application-infra-develop.yml` | `jdbc:h2:mem:testdb;MODE=MySQL` |
 | Redis 캐시 | `backend-infrastructure/src/main/resources/application-infra-cache.yml` | `infra-cache`, 로컬 Redis `6379` |
 | MongoDB | `backend-infrastructure/src/main/resources/application-infra-mongo.yml` | `infra-mongo`, 로컬 MongoDB `27017` |
 | Testcontainers MySQL | `backend-infrastructure/src/test/resources/application-testcontainers.yml` | Docker 실행 필요 |

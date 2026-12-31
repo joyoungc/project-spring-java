@@ -1,6 +1,6 @@
 package io.joyoungc.batch.example.item;
 
-import org.springframework.batch.item.ItemReader;
+import org.springframework.batch.infrastructure.item.ItemReader;
 
 public class ExampleItemReader implements ItemReader<String> {
     private final String[] messages = { "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten" };

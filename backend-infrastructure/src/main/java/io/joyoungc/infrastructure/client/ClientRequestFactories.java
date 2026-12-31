@@ -2,7 +2,7 @@ package io.joyoungc.infrastructure.client;
 
 import org.apache.hc.core5.util.Timeout;
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
-import org.springframework.boot.http.client.ClientHttpRequestFactorySettings;
+import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.http.client.ClientHttpRequestFactory;
 
 import java.time.Duration;
@@ -19,7 +19,7 @@ public final class ClientRequestFactories {
         return ClientHttpRequestFactoryBuilder.httpComponents()
                 .withDefaultRequestConfigCustomizer(config ->
                         config.setConnectionRequestTimeout(Timeout.of(connectionTimeout)))
-                .build(ClientHttpRequestFactorySettings.defaults()
+                .build(HttpClientSettings.defaults()
                         .withTimeouts(connectionTimeout, readTimeout));
     }
 }
