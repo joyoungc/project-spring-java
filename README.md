@@ -32,7 +32,7 @@ Gradle은 별도로 설치하지 않고 저장소의 Wrapper를 사용합니다.
 - Project SDK와 Module SDK를 JDK 21로 설정합니다.
 - Gradle 설정에서 저장소의 Wrapper를 사용하고 Gradle JVM도 JDK 21로 지정합니다.
 - 빌드와 테스트는 Gradle로 실행하여 코드 생성 및 프로젝트 설정을 동일하게 적용합니다.
-- IntelliJ 빌드로 전환한다면 Lombok·MapStruct·QueryDSL 애노테이션 처리와 jOOQ 생성 소스 설정을 확인합니다.
+- IntelliJ 빌드로 전환한다면 Lombok·MapStruct 애노테이션 처리와 jOOQ 생성 소스 설정을 확인합니다.
 
 ## 프로젝트 구조
 

@@ -1,13 +1,12 @@
 package io.joyoungc.infrastructure.persistence.shop.repository;
 
-import com.querydsl.core.Tuple;
-import com.querydsl.jpa.impl.JPAQueryFactory;
 import io.joyoungc.application.exception.ApplicationException;
 import io.joyoungc.domain.enums.CommonError;
 import io.joyoungc.infrastructure.persistence.BaseJpaRepositoryTest;
 import io.joyoungc.infrastructure.persistence.shop.entity.MemberEntity;
 import io.joyoungc.infrastructure.persistence.shop.entity.OrderEntity;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.Tuple;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,17 +16,12 @@ import org.springframework.test.annotation.Rollback;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static io.joyoungc.infrastructure.persistence.shop.entity.QMemberEntity.memberEntity;
-import static io.joyoungc.infrastructure.persistence.shop.entity.QOrderEntity.orderEntity;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /***
  * Created by Aiden Jeong on 2022.04.02
  */
 class SimpleJpaTest extends BaseJpaRepositoryTest {
-
-    @Autowired
-    private JPAQueryFactory queryFactory;
 
     @Autowired
     private MemberJpaRepository memberRepository;
@@ -100,21 +94,14 @@ class SimpleJpaTest extends BaseJpaRepositoryTest {
     }
 
     @Test
-    @DisplayName("QueryDsl 로 N + 1 조회 회피")
-    void use_QueryDsl() {
+    @DisplayName("조인으로 N + 1 조회 회피")
+    void use_join() {
         makeTestData();
 
-        List<Tuple> tuples = queryFactory
-                .select(
-                        memberEntity.name,
-                        orderEntity.id,
-                        orderEntity.orderDate,
-                        orderEntity.status,
-                        orderEntity.discountPrice
-                )
-                .from(memberEntity)
-                .leftJoin(memberEntity.orders, orderEntity)
-                .fetch();
+        List<Tuple> tuples = em.createQuery("""
+                select m.name, o.id, o.orderDate, o.status, o.discountPrice
+                from MemberEntity m left join m.orders o
+                """, Tuple.class).getResultList();
 
         for (Tuple tuple : tuples) {
             System.out.println("tuple = " + tuple);
@@ -129,10 +116,10 @@ class SimpleJpaTest extends BaseJpaRepositoryTest {
     @DisplayName("영속성 예외 케이스 테스트(1차 캐시)")
     void test_persistence() {
         makeTestData();
-        MemberEntity result = queryFactory
-                .selectFrom(memberEntity)
-                .join(memberEntity.orders, orderEntity).fetchJoin()
-                .where(memberEntity.name.eq("테스트1")).fetchOne();
+        MemberEntity result = em.createQuery("""
+                select m from MemberEntity m join fetch m.orders
+                where m.name = '테스트1'
+                """, MemberEntity.class).getSingleResult();
 
         List<OrderEntity> orders = result.getOrders();
         Assertions.assertThat(orders).isEmpty();

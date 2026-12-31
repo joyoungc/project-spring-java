@@ -19,6 +19,15 @@
 - 영속성 Adapter는 기존 `@PersistenceAdapter` 방식을 따른다.
 - application과 infrastructure는 라이브러리 모듈로 유지한다. 실행용 `bootJar`를 활성화하지 않는다.
 
+## DB 접근 기술
+
+- 관리자 기능은 조회와 저장 모두 jOOQ를, 공개 API는 JPA를 사용한다.
+- 한 유스케이스나 트랜잭션에서 JPA와 jOOQ를 함께 사용하지 않는다.
+  같은 테이블을 다루더라도 관리자용과 공개 API용 Output Port와 Adapter를 따로 만든다.
+- 관리자용 영속성 코드는 `persistence.admin`, 공개 API용은 `persistence.shop` 패키지에 둔다.
+- 상태 변경과 검증 같은 업무 규칙은 Adapter에 중복해서 만들지 않고 `backend-domain`의 모델을 함께 사용한다.
+- jOOQ에는 JPA Auditing이 적용되지 않는다. 등록자·등록일·수정자·수정일을 직접 저장한다.
+
 ## 도메인과 API 변경
 
 - `Member`, `Order`, `Product`의 기존 값 객체와 정책을 재사용한다.
@@ -36,7 +45,7 @@
   ./gradlew :backend-infrastructure:generateJooq
   ```
 
-- jOOQ와 QueryDSL 생성물을 직접 수정하거나 커밋하지 않는다.
+- jOOQ 생성물을 직접 수정하거나 커밋하지 않는다.
 - Spring Boot가 관리하는 라이브러리에 버전을 임의로 고정하지 않는다.
   버전 재정의가 필요하면 호환성을 확인하고 이유를 설명한다.
 
