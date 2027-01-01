@@ -4,5 +4,6 @@ spring:
       default:
       test:
         - infra-develop
+        - testcontainers
       release:
         - infra-release

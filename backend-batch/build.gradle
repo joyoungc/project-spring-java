@@ -15,5 +15,6 @@ dependencies {
     implementation project(":backend-infrastructure")
 
     implementation("org.springframework.boot:spring-boot-starter-batch-jdbc")
+    testImplementation(testFixtures(project(":backend-infrastructure")))
     testImplementation("org.springframework.boot:spring-boot-starter-batch-jdbc-test")
 }

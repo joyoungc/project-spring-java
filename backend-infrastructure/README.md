@@ -2,13 +2,9 @@
 Infrastructure Layer
 
 ## TEST
-- Default
+- Default (Testcontainers MySQL, Docker 필요)
 ```shell
 ./gradlew -p backend-infrastructure clean test
-```
-- MySQL (Testcontainers)
-```shell
-./gradlew :backend-infrastructure:mysqlTest
 ```
 - mongoDB
 ```shell
