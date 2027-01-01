@@ -53,6 +53,7 @@
 
 - 코드 변경 후 영향을 받는 모듈의 테스트를 실행한다.
 - 의존성, 빌드 설정, 여러 모듈에 걸친 변경은 `./gradlew build`로 전체 검증한다.
+- 테이블 정의나 쿼리를 변경하면 `./gradlew :backend-infrastructure:mysqlTest`로 MySQL에서도 확인한다. Docker가 필요하다.
 - infrastructure의 `testFixtures`를 변경하면 API 모듈의 테스트도 검증한다.
 - 외부 HTTP 연동의 일반 테스트는 WireMock을 사용하고 실제 공개 API의 가용성에 의존하지 않도록 한다.
 - Docker 및 별도 서비스가 필요한 테스트는 README.md의 환경 조건을 확인한다.

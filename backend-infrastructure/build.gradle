@@ -130,7 +130,8 @@ jooq {
                             // - lower: unquoted object names are turned into lower case (e.g. PostgreSQL)
                             property {
                                 key = "defaultNameCase"
-                                value = "as_is"
+                                // MySQL은 테이블 이름의 대소문자를 구분하므로 schema.sql과 같은 소문자로 생성한다
+                                value = "lower"
                             }
                         }
                         forcedTypes {
@@ -162,6 +163,20 @@ jooq {
 test {
     systemProperty 'spring.profiles.active', System.getProperty('spring.profiles.active')
 }
+
+tasks.register('mysqlTest', Test) {
+    description = 'Runs the persistence tests against MySQL. Requires Docker.'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform()
+    filter {
+        includeTestsMatching 'io.joyoungc.infrastructure.persistence.*'
+    }
+    systemProperty 'spring.profiles.group.test', 'infra-develop,testcontainers'
+    systemProperty 'test.database', 'MySQL'
+}
+
 // Library modules do not have an executable application entry point.
 bootJar {
     enabled = false
