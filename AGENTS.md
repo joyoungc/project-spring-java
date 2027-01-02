@@ -31,9 +31,14 @@
 ## 도메인과 API 변경
 
 - `Member`, `Order`, `Product`의 기존 값 객체와 정책을 재사용한다.
-- `ResponseCode`, `CommonError`, `CommonResponse`를 사용하여 기존 응답 형식을 유지한다.
-- 예외 처리는 `GlobalExceptionHandler`에 맞춘다.
-  유효성 검증 오류는 400, NOT_FOUND 애플리케이션 오류는 404, 그 외 애플리케이션 오류는 500이다.
+- 응답 형식은 `CommonResponse`의 `code`와 `message`를 유지한다. 성공 코드는 `ResponseCode`를 사용한다.
+- 오류는 `ErrorCode`를 구현한 enum으로 정의하고 `ApplicationException`으로 던진다.
+  공통 오류는 `CommonError`, 업무 오류는 `MemberError`처럼 도메인별 enum에 추가한다.
+- enum 상수 이름이 그대로 응답의 `code`가 된다. 화면이 이 값으로 분기하므로 기존 이름을 바꾸지 않고, 다른 enum과 겹치지 않게 짓는다.
+- HTTP 상태는 `GlobalExceptionHandler`가 `ErrorType`에 따라 정한다.
+  `INVALID_REQUEST`는 400, `UNAUTHENTICATED`는 401, `NOT_FOUND`는 404, `INTERNAL`은 500이다.
+- 오류와 검증 메시지는 한국어로 작성한다. 내부 정보는 응답에 넣지 않고 로그에만 남긴다.
+- 시간은 `LocalDateTime`으로 다루고 한국 시간으로 저장한다. 실행 진입점에서 `KoreaTimeZone`을 적용한다.
 - DTO / Entity 변환에는 기존 MapStruct 및 Lombok 바인딩 구성을 사용한다.
 - 한국어·영어·일본어 메시지 구조와 기존 검증·오류 메시지 키를 유지한다.
 

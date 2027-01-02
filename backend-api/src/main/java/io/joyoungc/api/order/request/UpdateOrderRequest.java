@@ -8,6 +8,6 @@ import lombok.Setter;
 @Getter
 @Setter
 public class UpdateOrderRequest {
-    @NotNull
+    @NotNull(message = "주문 상태는 필수입니다")
     private OrderStatus status;
 }

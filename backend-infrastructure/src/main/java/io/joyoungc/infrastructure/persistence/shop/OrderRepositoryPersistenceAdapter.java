@@ -2,7 +2,7 @@ package io.joyoungc.infrastructure.persistence.shop;
 
 
 import io.joyoungc.application.exception.ApplicationException;
-import io.joyoungc.domain.enums.CommonError;
+import io.joyoungc.domain.enums.OrderError;
 import io.joyoungc.domain.model.order.Order;
 import io.joyoungc.application.output.OrderRepositoryPort;
 import io.joyoungc.infrastructure.persistence.configuration.PersistenceAdapter;
@@ -39,6 +39,6 @@ public class OrderRepositoryPersistenceAdapter implements OrderRepositoryPort {
 
     private OrderEntity findEntity(Long orderId) {
         return orderJpaRepository.findById(orderId)
-                .orElseThrow(() -> new ApplicationException(CommonError.COMMON_NOT_FOUND));
+                .orElseThrow(() -> new ApplicationException(OrderError.ORDER_NOT_FOUND));
     }
 }

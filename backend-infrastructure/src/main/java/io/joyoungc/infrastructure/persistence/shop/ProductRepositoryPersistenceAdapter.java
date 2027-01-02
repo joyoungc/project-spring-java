@@ -1,7 +1,7 @@
 package io.joyoungc.infrastructure.persistence.shop;
 
 import io.joyoungc.application.exception.ApplicationException;
-import io.joyoungc.domain.enums.CommonError;
+import io.joyoungc.domain.enums.ProductError;
 import io.joyoungc.domain.model.product.Product;
 import io.joyoungc.application.output.ProductRepositoryPort;
 import io.joyoungc.infrastructure.persistence.configuration.PersistenceAdapter;
@@ -20,7 +20,7 @@ public class ProductRepositoryPersistenceAdapter implements ProductRepositoryPor
     @Override
     public Product findById(Long productId) {
         ProductEntity productEntity = productJpaRepository.findById(productId)
-                .orElseThrow(() -> new ApplicationException(CommonError.COMMON_NOT_FOUND));
+                .orElseThrow(() -> new ApplicationException(ProductError.PRODUCT_NOT_FOUND));
         return ProductMapper.INSTANCE.toProduct(productEntity);
     }
 

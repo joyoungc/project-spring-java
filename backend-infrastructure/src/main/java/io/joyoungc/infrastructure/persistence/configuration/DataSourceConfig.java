@@ -23,6 +23,9 @@ public class DataSourceConfig {
     @Bean
     @Primary
     public DataSource primaryDataSource(@Qualifier("primaryDataSourceProperties") DataSourceProperties prop) {
-        return prop.initializeDataSourceBuilder().type(HikariDataSource.class).build();
+        HikariDataSource dataSource = prop.initializeDataSourceBuilder().type(HikariDataSource.class).build();
+        // CURRENT_TIMESTAMP 같은 DB 함수도 DB 서버 설정과 관계없이 한국 시간을 쓰게 한다
+        dataSource.setConnectionInitSql("SET time_zone = '+09:00'");
+        return dataSource;
     }
 }

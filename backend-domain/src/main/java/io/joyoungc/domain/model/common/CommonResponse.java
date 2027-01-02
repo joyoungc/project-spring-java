@@ -1,5 +1,6 @@
 package io.joyoungc.domain.model.common;
 
+import io.joyoungc.domain.constant.ErrorCode;
 import io.joyoungc.domain.enums.ResponseCode;
 
 /***
@@ -22,6 +23,14 @@ public class CommonResponse {
 
     public static CommonResponse of(ResponseCode code) {
         return new CommonResponse(code.getCode(), code.getMessage());
+    }
+
+    public static CommonResponse of(ErrorCode errorCode) {
+        return new CommonResponse(errorCode.getCode(), errorCode.getMessage());
+    }
+
+    public static CommonResponse of(ErrorCode errorCode, String message) {
+        return new CommonResponse(errorCode.getCode(), message);
     }
 
     public String getCode() {

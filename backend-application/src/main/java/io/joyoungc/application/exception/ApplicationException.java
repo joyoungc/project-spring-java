@@ -1,6 +1,5 @@
 package io.joyoungc.application.exception;
 
-
 import io.joyoungc.domain.constant.ErrorCode;
 
 /***
@@ -8,18 +7,22 @@ import io.joyoungc.domain.constant.ErrorCode;
  */
 public class ApplicationException extends RuntimeException {
 
-    private String errorCode;
-    private String errorMessage;
+    private final ErrorCode errorCode;
 
-    public ApplicationException(ErrorCode code) {
-        super(code.getCode());
-        this.errorCode = code.getCode();
+    public ApplicationException(ErrorCode errorCode) {
+        super(errorCode.getCode());
+        this.errorCode = errorCode;
     }
 
-    public ApplicationException(ErrorCode code, String message) {
-        super(code.getCode() + " " + message);
-        this.errorCode = code.getCode();
-        this.errorMessage = message;
+    /**
+     * @param detail 로그에만 남기는 상세 내용. 응답에는 포함하지 않는다.
+     */
+    public ApplicationException(ErrorCode errorCode, String detail) {
+        super(errorCode.getCode() + " " + detail);
+        this.errorCode = errorCode;
     }
 
+    public ErrorCode getErrorCode() {
+        return errorCode;
+    }
 }

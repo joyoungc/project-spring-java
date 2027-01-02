@@ -62,6 +62,19 @@ Spring Context / Transaction / Spring Data Commons도 사용합니다.
 - 영속성 구현은 사용자 정의 stereotype인 `@PersistenceAdapter`를 사용합니다.
 - application과 infrastructure는 실행 진입점이 없는 라이브러리 JAR 모듈입니다.
 
+### 오류 응답과 시간
+
+오류는 HTTP 상태와 함께 다음 형식으로 응답합니다. 화면은 `code`로 오류를 구분하고 `message`는 표시용으로만 사용합니다.
+
+```json
+{"code": "MEMBER_NOT_FOUND", "message": "회원을 찾을 수 없습니다."}
+```
+
+오류 코드는 `backend-domain`의 `CommonError`, `MemberError`, `ProductError`, `OrderError`에서 관리합니다.
+검증 메시지를 포함한 모든 메시지는 요청 언어와 관계없이 한국어입니다.
+
+시간은 서버와 DB의 시간대 설정과 관계없이 한국 시간(`Asia/Seoul`)으로 저장합니다.
+
 ## 빌드와 실행
 
 저장소 루트에서 실행합니다. 빌드와 테스트, 앱 실행에는 Docker가 필요합니다.
