@@ -7,6 +7,10 @@ server:
       enabled: false
 
 spring:
+  web:
+    # 요청의 Accept-Language와 관계없이 한국어로 응답한다
+    locale: ko_KR
+    locale-resolver: fixed
   jackson:
     mapper:
       # 응답 항목을 DTO에 선언한 순서대로 출력한다 (Jackson 3 기본값은 알파벳순)

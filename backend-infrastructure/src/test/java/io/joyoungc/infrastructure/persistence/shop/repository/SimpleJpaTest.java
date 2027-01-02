@@ -1,7 +1,7 @@
 package io.joyoungc.infrastructure.persistence.shop.repository;
 
 import io.joyoungc.application.exception.ApplicationException;
-import io.joyoungc.domain.enums.CommonError;
+import io.joyoungc.domain.enums.MemberError;
 import io.joyoungc.infrastructure.persistence.BaseJpaRepositoryTest;
 import io.joyoungc.infrastructure.persistence.shop.entity.MemberEntity;
 import io.joyoungc.infrastructure.persistence.shop.entity.OrderEntity;
@@ -156,7 +156,7 @@ class SimpleJpaTest extends BaseJpaRepositoryTest {
         em.clear();
         // findById() 같은 경우는 영속성 컨텍스트를 먼저 찾고 영속성 컨텍스트에 해당 엔티티가 있으면 그 값을 바로 리턴. (1차 캐시)
         MemberEntity member = memberRepository.findById(member1.getId())
-                .orElseThrow(() -> new ApplicationException(CommonError.COMMON_NOT_FOUND));
+                .orElseThrow(() -> new ApplicationException(MemberError.MEMBER_NOT_FOUND));
 
         assertThat(member).isNotNull();
         assertThat(member.getOrders().size()).isEqualTo(3);

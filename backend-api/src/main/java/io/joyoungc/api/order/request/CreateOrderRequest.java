@@ -9,9 +9,9 @@ import lombok.Setter;
 @Getter
 @Setter
 public class CreateOrderRequest {
-    @NotNull
+    @NotNull(message = "회원 ID는 필수입니다")
     private Long memberId;
-    @NotNull
+    @NotNull(message = "상품 ID는 필수입니다")
     private Long productId;
     private OrderStatus status;
 }

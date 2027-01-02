@@ -4,10 +4,8 @@ package io.joyoungc.domain.enums;
  * Created by Aiden Jeong on 2021.12.13
  */
 public enum ResponseCode {
-    SUCCESS("00", "성공"),
-    DUPLICATED("01", "중복된 요청"),
-    FAILED("99", "실패")
-    ;
+    SUCCESS("00", "성공");
+
     private String code;
     private String message;
 

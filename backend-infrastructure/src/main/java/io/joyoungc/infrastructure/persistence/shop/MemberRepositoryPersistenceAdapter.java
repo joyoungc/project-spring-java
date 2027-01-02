@@ -2,7 +2,7 @@ package io.joyoungc.infrastructure.persistence.shop;
 
 import io.joyoungc.application.exception.ApplicationException;
 import io.joyoungc.application.output.MemberRepositoryPort;
-import io.joyoungc.domain.enums.CommonError;
+import io.joyoungc.domain.enums.MemberError;
 import io.joyoungc.domain.model.member.Grade;
 import io.joyoungc.domain.model.member.Member;
 import io.joyoungc.infrastructure.persistence.configuration.PersistenceAdapter;
@@ -24,7 +24,7 @@ public class MemberRepositoryPersistenceAdapter implements MemberRepositoryPort 
     @Override
     public Member findById(Long memberId) {
         MemberEntity memberEntity = memberJpaRepository.findById(memberId)
-                .orElseThrow(() -> new ApplicationException(CommonError.COMMON_NOT_FOUND));
+                .orElseThrow(() -> new ApplicationException(MemberError.MEMBER_NOT_FOUND));
         return memberMapper.toMemberWithOrders(memberEntity);
     }
 

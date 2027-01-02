@@ -11,9 +11,9 @@ import lombok.Setter;
 @NoArgsConstructor
 public class CreateMemberRequest {
 
-    @NotBlank
+    @NotBlank(message = "이름은 필수입니다")
     private String name;
-    @NotBlank
+    @NotBlank(message = "등록자는 필수입니다")
     private String createdBy;
 
     private Grade grade = Grade.BASIC;
