@@ -34,7 +34,6 @@ dependencies {
     // database
     implementation("com.github.gavlyukovskiy:p6spy-spring-boot-starter:2.1.0")
     runtimeOnly("com.mysql:mysql-connector-j")
-    runtimeOnly("com.h2database:h2")
 
     // mapstruct
     implementation "org.mapstruct:mapstruct:${mapstructVersion}"
@@ -43,7 +42,7 @@ dependencies {
 
     // jOOQ
     implementation 'org.springframework.boot:spring-boot-starter-jooq'
-    implementation "org.jooq:jooq-meta-extensions:${jooqVersion}"
+    // schema.sql을 읽을 때 생성기 내부에서만 사용한다
     jooqGenerator 'com.h2database:h2'
     jooqGenerator "org.jooq:jooq-meta-extensions:${jooqVersion}"
 
@@ -53,13 +52,11 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-jooq-test")
     testImplementation("org.springframework.boot:spring-boot-starter-cache-test")
 
-    testImplementation("org.testcontainers:testcontainers-junit-jupiter")
-    testImplementation("org.testcontainers:testcontainers-mysql")
-
     testImplementation("org.wiremock:wiremock-standalone:3.3.1")
 
     // test fixtures implements
     testFixturesImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
+    testFixturesImplementation("org.testcontainers:testcontainers-mysql")
 }
 
 jooq {
@@ -163,20 +160,6 @@ jooq {
 test {
     systemProperty 'spring.profiles.active', System.getProperty('spring.profiles.active')
 }
-
-tasks.register('mysqlTest', Test) {
-    description = 'Runs the persistence tests against MySQL. Requires Docker.'
-    group = 'verification'
-    testClassesDirs = sourceSets.test.output.classesDirs
-    classpath = sourceSets.test.runtimeClasspath
-    useJUnitPlatform()
-    filter {
-        includeTestsMatching 'io.joyoungc.infrastructure.persistence.*'
-    }
-    systemProperty 'spring.profiles.group.test', 'infra-develop,testcontainers'
-    systemProperty 'test.database', 'MySQL'
-}
-
 // Library modules do not have an executable application entry point.
 bootJar {
     enabled = false

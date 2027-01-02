@@ -21,8 +21,8 @@ AGENTS.md에서는 공통 안내를 반복하지 않고 해당 절을 참조합�
 | Java | JDK 21 |
 | Spring Boot | 4.2.1 |
 | Gradle | Wrapper 9.9.4 (`./gradlew`) |
-| 기본 개발 DB | H2 인메모리 (MySQL 호환 모드) |
-| 선택 연동 | MySQL, MongoDB, Redis |
+| 개발·테스트 DB | MySQL 8.0.38 (Docker) |
+| 선택 연동 | MongoDB, Redis |
 
 Gradle은 별도로 설치하지 않고 저장소의 Wrapper를 사용합니다.
 `java -version`과 `./gradlew --version`에서 JDK 21 사용 여부를 확인합니다.
@@ -64,7 +64,8 @@ Spring Context / Transaction / Spring Data Commons도 사용합니다.
 
 ## 빌드와 실행
 
-저장소 루트에서 실행합니다.
+저장소 루트에서 실행합니다. 빌드와 테스트, 앱 실행에는 Docker가 필요합니다.
+앱을 실행하기 전에 [로컬 MySQL](#로컬-mysql)을 먼저 시작합니다.
 
 ```shell
 # 전체 모듈 빌드와 테스트
@@ -76,7 +77,7 @@ Spring Context / Transaction / Spring Data Commons도 사용합니다.
 # API 실행: 기본 프로파일에 infra-develop이 포함됨
 ./gradlew :backend-api:bootRun
 
-# Batch 실행: H2 개발 환경을 명시적으로 활성화
+# Batch 실행: 개발 환경을 명시적으로 활성화
 ./gradlew :backend-batch:bootRun --args='--spring.profiles.active=infra-develop'
 
 # 실행 가능한 JAR 생성
@@ -89,17 +90,15 @@ Batch는 `spring.batch.job.enabled=false`로 설정되어 있어 시작만으로
 
 ## 데이터베이스와 프로파일
 
-`infra-develop`은 H2 인메모리 DB를 사용하며 `schema.sql`과 `common-data.sql`로 초기화합니다.
-API의 `default`, `test` 프로파일 그룹에 포함되어 기본 실행과 API 테스트에 사용됩니다.
-기본 H2 환경에는 Docker가 필요하지 않습니다.
+`infra-develop`은 로컬 MySQL에 연결하며, API의 `default`, `test` 프로파일 그룹에 포함됩니다.
+`test` 그룹에는 `testcontainers`도 포함되어, 테스트는 로컬 MySQL 대신 임시 MySQL 컨테이너에서 실행됩니다.
 
 | 환경 | 설정 파일 | 참고 |
 | --- | --- | --- |
-| H2 개발 환경 | `backend-infrastructure/src/main/resources/application-infra-develop.yml` | MySQL 호환 모드, 소문자 테이블 이름 |
+| 개발 환경 | `backend-infrastructure/src/main/resources/application-infra-develop.yml` | 아래 [로컬 MySQL](#로컬-mysql) 참고 |
 | Redis 캐시 | `backend-infrastructure/src/main/resources/application-infra-cache.yml` | `infra-cache`, 로컬 Redis `6379` |
 | MongoDB | `backend-infrastructure/src/main/resources/application-infra-mongo.yml` | `infra-mongo`, 로컬 MongoDB `27017` |
-| 로컬 MySQL | `backend-infrastructure/src/main/resources/application-infra-mysql.yml` | `infra-mysql`, 아래 [로컬 MySQL](#로컬-mysql) 참고 |
-| Testcontainers MySQL | `backend-infrastructure/src/test/resources/application-testcontainers.yml` | `mysqlTest` 작업에서 사용. Docker 실행 필요 |
+| 테스트용 MySQL | `backend-infrastructure/src/testFixtures/resources/application-testcontainers.yml` | `test` 프로파일에서 사용 |
 
 `release` 그룹은 `infra-release`를 참조하지만 해당 환경 설정 파일은 저장소에 없습니다.
 배포 환경의 DB 및 연결 설정을 별도로 제공해야 합니다.
@@ -112,25 +111,20 @@ Docker Desktop 또는 Colima 등 Docker 실행 환경이 준비된 상태에서 
 docker compose -f docker/mysql/docker-compose.yml up -d
 ```
 
+Homebrew로 설치한 환경처럼 `docker compose` 명령이 없으면 `docker-compose`를 사용합니다.
+
 [docker-compose.yml](docker/mysql/docker-compose.yml)은 MySQL 8.0.38을 사용합니다.
 포트는 `3306`, DB는 `app-db`, 개발용 계정은 `user` / `user`입니다.
 볼륨 경로 `/Users/joyoung/Data/mysql`은 자신의 환경에 맞게 변경합니다.
-MySQL 컨테이너를 시작하는 것만으로 기본 H2 데이터소스가 변경되지는 않습니다.
-MySQL을 사용하려면 `infra-mysql` 프로파일을 추가합니다. 기본 프로파일보다 뒤에 적어야 MySQL 설정이 적용됩니다.
+데이터 폴더가 비어 있으면 처음 시작할 때 `schema.sql`과 `common-data.sql`로 테이블과 예시 데이터를 만듭니다.
+이미 데이터가 있으면 실행되지 않으므로, 이후 `schema.sql`이 바뀌어도 자동으로 반영되지 않습니다.
 
-빈 DB에서 처음 실행할 때만 `SPRING_SQL_INIT_MODE=always`로 테이블을 만듭니다.
+기존 DB의 테이블을 다시 만들려면 다음과 같이 실행합니다.
 
-> **주의:** `schema.sql`은 기존 테이블을 삭제하고 다시 만듭니다. 데이터가 있는 DB에는 이 옵션을 사용하지 마세요.
+> **주의:** `schema.sql`은 기존 테이블을 삭제하고 다시 만듭니다. 테이블의 데이터가 모두 사라집니다.
 
 ```shell
-# 처음 한 번: 테이블을 만들고 실행
-SPRING_SQL_INIT_MODE=always ./gradlew :backend-api:bootRun --args='--spring.profiles.active=default,infra-mysql'
-
-# 이후 실행: 기존 데이터 유지
-./gradlew :backend-api:bootRun --args='--spring.profiles.active=default,infra-mysql'
-
-# Batch 실행
-./gradlew :backend-batch:bootRun --args='--spring.profiles.active=infra-develop,infra-mysql'
+SPRING_SQL_INIT_MODE=always ./gradlew :backend-api:bootRun
 ```
 
 접속 정보는 환경 변수 `MYSQL_URL`, `MYSQL_USER`, `MYSQL_PASSWORD`로 바꿀 수 있습니다.
@@ -154,9 +148,6 @@ SPRING_SQL_INIT_MODE=always ./gradlew :backend-api:bootRun --args='--spring.prof
 ./gradlew :backend-infrastructure:test
 ./gradlew :backend-batch:test
 
-# 영속성 테스트를 실제 MySQL에서 실행 (Docker 필요)
-./gradlew :backend-infrastructure:mysqlTest
-
 # 특정 테스트 클래스
 ./gradlew :backend-api:test --tests 'io.joyoungc.api.product.ProductControllerTest'
 
@@ -166,16 +157,16 @@ SPRING_SQL_INIT_MODE=always ./gradlew :backend-api:bootRun --args='--spring.prof
 
 | 대상 | 도구와 환경 |
 | --- | --- |
-| API 통합 테스트 | JUnit 5, `RestTestClient`, 랜덤 포트, `test` 프로파일의 H2 |
+| API 통합 테스트 | JUnit 5, `RestTestClient`, 랜덤 포트, Testcontainers MySQL |
 | MVC 테스트 | MockMvc |
 | 외부 HTTP 연동 테스트 | WireMock으로 요청과 응답 검증 |
-| 영속성 테스트 | `test`는 H2, `mysqlTest`는 Testcontainers의 MySQL 8.0.38 |
-| Batch 테스트 | Spring Batch Test |
+| 영속성 테스트 | Testcontainers MySQL |
+| Batch 테스트 | Spring Batch Test, Testcontainers MySQL |
 
 `UserApiClientTest`는 동적 포트의 WireMock 서버를 사용하므로 외부 API 서버의 가용성에 의존하지 않습니다.
 WireMock은 테스트에만 사용하며 실제 애플리케이션의 외부 API 연결은 유지됩니다.
-`mysqlTest`는 `persistence` 패키지의 테스트를 임시 MySQL 컨테이너에서 다시 실행하며, `build`에는 포함되지 않습니다.
-API 테스트는 infrastructure의 공유 `testFixtures`를 사용합니다.
+DB를 사용하는 테스트는 모듈마다 MySQL 컨테이너 하나를 띄우고, 테스트가 끝나면 정리합니다.
+API와 Batch 테스트는 infrastructure의 공유 `testFixtures`를 사용합니다.
 
 현재 기본 테스트 실행에서는 캐시 조회 테스트, 외부 서버 호출 예제, 조건부 MongoDB 테스트가 건너뛰어집니다.
 MongoDB 테스트의 실행 조건은 `spring.profiles.active=mongo`지만 설정 파일 프로파일은 `infra-mongo`여서,
@@ -184,5 +175,5 @@ MongoDB 테스트의 실행 조건은 `spring.profiles.active=mongo`지만 설�
 
 ### CI
 
-[GitHub Actions](.github/workflows/ci.yml)가 PR과 `main` 푸시마다 JDK 21에서 `./gradlew build mysqlTest`를 실행합니다.
+[GitHub Actions](.github/workflows/ci.yml)가 PR과 `main` 푸시마다 JDK 21에서 `./gradlew build`를 실행합니다.
 실패하면 실행 결과의 `backend-test-reports`에서 테스트 보고서를 7일 동안 내려받을 수 있습니다.

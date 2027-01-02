@@ -17,6 +17,7 @@ spring:
         - infra-develop
       test:
         - infra-develop
+        - testcontainers
       release:
         - infra-release
 

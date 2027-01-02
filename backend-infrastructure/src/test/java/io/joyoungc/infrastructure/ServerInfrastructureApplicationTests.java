@@ -20,6 +20,6 @@ class ServerInfrastructureApplicationTests {
 
     @Test
     void check_properties() {
-        assertThat(env.getProperty("spring.datasource.username")).isEqualTo("app");
+        assertThat(env.getProperty("spring.datasource.username")).isEqualTo("user");
     }
 }

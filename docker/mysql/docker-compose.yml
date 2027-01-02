@@ -12,8 +12,13 @@ services:
       MYSQL_USER: user
       MYSQL_PASSWORD: user
       TZ: Asia/Seoul
+      # 초기화 SQL의 한글이 깨지지 않도록 클라이언트 문자셋을 UTF-8로 맞춘다
+      LANG: C.UTF-8
     volumes:
       - '/Users/joyoung/Data/mysql:/var/lib/mysql'
+      # 데이터 폴더가 비어 있을 때만 실행된다
+      - '../../backend-infrastructure/src/main/resources/sql/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro'
+      - '../../backend-infrastructure/src/main/resources/sql/common-data.sql:/docker-entrypoint-initdb.d/2-common-data.sql:ro'
     command:
       - '--character-set-server=utf8mb4'
       - '--collation-server=utf8mb4_unicode_ci'

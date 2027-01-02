@@ -4,12 +4,11 @@ spring:
     ansi:
       enabled: always
   datasource:
-    url: jdbc:h2:mem:testdb;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_ON_EXIT=FALSE
-    driver-class-name: org.h2.Driver
-    username: app
-    password: password
+    url: ${MYSQL_URL:jdbc:mysql://localhost:3306/app-db}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${MYSQL_USER:user}
+    password: ${MYSQL_PASSWORD:user}
   jpa:
-    database-platform: org.hibernate.dialect.H2Dialect
     open-in-view: false
     hibernate:
       ddl-auto: none
@@ -20,7 +19,8 @@ spring:
       schema-locations:
         - classpath:/sql/schema.sql
       encoding: UTF-8
-      mode: embedded
+      # schema.sql은 기존 테이블을 삭제하므로 자동으로 실행하지 않는다
+      mode: never
       data-locations:
         - classpath:/sql/common-data.sql
 
