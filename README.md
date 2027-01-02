@@ -7,7 +7,7 @@ Member, Order, Product 예제로 DDD와 헥사고날 아키텍처(Ports and Adap
 
 - 이 문서: 프로젝트 구조, 개발 환경, 빌드·실행·테스트 안내
 - [AGENTS.md](AGENTS.md): 에이전트의 코드 변경 및 검증 규칙
-- [글로벌 쇼핑몰 구현 계획](docs/shopping-mall-plan.md): 목표, 설계 원칙, 단계별 작업
+- [쇼핑몰 구현 계획](docs/shopping-mall-plan.md): 목표, 설계 원칙, 단계별 작업
 - 버전과 의존성의 실제 기준: [build.gradle](build.gradle), 각 모듈의 `build.gradle`,
   [Gradle Wrapper 설정](gradle/wrapper/gradle-wrapper.properties)
 
